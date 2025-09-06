@@ -1,0 +1,110 @@
+{% extends "layout.html" %}
+{% block title %} Forgot Safe PIN {% endblock %}
+{% block main %}
+<div class="mainforgot" style="width: 400px; background: white; height: auto; box-shadow: 5px 7px 15px rgba(0, 0, 0, 0.5); border-radius: 40px; padding: 20px; transition: transform 0.3s; position: relative;">
+    <h3 style="text-align: center;">Forgot Safe PIN</h3>
+    <p>Enter your username and set a new Safe PIN.</p>
+    <form id="forgotPinForm" action="/forgot_pin" method="POST">
+        <div class="form-group">
+            <input class="form-control" name="username" placeholder="🗒 Enter Registered Username" type="text" required />
+        </div>
+
+        <div class="form-group">
+            <label for="dob">What is your date of birth?</label>
+            <input type="password" id="dob" name="dob" class="form-control" placeholder="YYYY-MM-DD" required>
+        </div>
+
+        <div class="form-group">
+            <label for="favoriteName">What is your favorite name?</label>
+            <input type="password" id="favoriteName" name="favoriteName" class="form-control" required>
+        </div>
+
+        <div class="form-group">
+            <label for="new_pin">New Safe PIN</label>
+            <div class="input-container" style="position: relative;">
+                <input type="password" id="new_pin" name="new_pin" class="form-control" required>
+                <span class="toggle-visibility" id="toggleNewPin" 
+                      style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); cursor: pointer;">
+                    👁️
+                </span>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="confirm_pin">Confirm Safe PIN</label>
+            <div class="input-container" style="position: relative;">
+                <input type="password" id="confirm_pin" name="confirm_pin" class="form-control" required>
+                <span class="toggle-visibility" id="toggleConfirmPin" 
+                      style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); cursor: pointer;">
+                    👁️
+                </span>
+            </div>
+        </div>
+
+        <button class="btn btn-success" type="submit">Reset PIN</button>
+        <p id="error-message" style="color: red; text-align: center;"></p>
+    </form>
+    <div id="emojiContainer" style="text-align: center; margin-top: 10px;">
+        <span id="successEmoji" class="emoji" style="display: none;">🤫</span> <!-- Shhh emoji -->
+        <span id="errorEmoji" class="emoji" style="display: none;">🙅‍♂️</span> <!-- No emoji -->
+    </div>
+</div>
+
+<script>
+    // Function to toggle visibility for password fields
+    function setupToggleVisibility(inputField, toggleButton) {
+        toggleButton.addEventListener("click", function () {
+            if (inputField.type === "password") {
+                inputField.type = "text";
+                this.textContent = '👁️‍🗨️'; // Hide
+            } else {
+                inputField.type = "password";
+                this.textContent = '👁️'; // Show
+            }
+        });
+    }
+
+    // Apply visibility toggle to New PIN & Confirm PIN fields only
+    setupToggleVisibility(document.getElementById("new_pin"), document.getElementById("toggleNewPin"));
+    setupToggleVisibility(document.getElementById("confirm_pin"), document.getElementById("toggleConfirmPin"));
+
+    // Form submission with backend integration
+    document.getElementById("forgotPinForm").addEventListener("submit", function(event) {
+        event.preventDefault();
+        
+        const form = this;
+        const formData = new FormData(form);
+        const successEmoji = document.getElementById("successEmoji");
+        const errorEmoji = document.getElementById("errorEmoji");
+        const errorMessage = document.getElementById("error-message");
+
+        // Clear previous messages and emojis
+        errorMessage.textContent = "";
+        successEmoji.style.display = "none";
+        errorEmoji.style.display = "none";
+
+        fetch(form.action, {
+            method: form.method,
+            body: formData
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                successEmoji.style.display = "inline"; // Show success emoji
+                setTimeout(() => {
+                    alert(data.message); // Show success message
+                    window.location.href = data.redirect; // Redirect after a short delay
+                }, 1000); // Delay for 1 second to show emoji
+            } else {
+                errorMessage.textContent = data.message;
+                errorEmoji.style.display = "inline"; // Show error emoji
+            }
+        })
+        .catch(error => {
+            console.error("Error:", error);
+            errorMessage.textContent = "An error occurred. Please try again.";
+            errorEmoji.style.display = "inline"; // Show error emoji
+        });
+    });
+</script>
+{% endblock %}
